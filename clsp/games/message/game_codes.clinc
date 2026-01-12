@@ -1,0 +1,9 @@
+(defconst MAKE_MOVE 0)
+(defconst ACCEPT 1)
+(defconst SLASH 2)
+(defconst TIMEOUT 3)
+(defconst SLASHED 4)
+(defconst TIMEDOUT 5)
+
+(defconst MIN_MESSAGE_LENGTH 1)
+(defconst MAX_MESSAGE_LENGTH 100)

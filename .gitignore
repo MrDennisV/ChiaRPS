@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.chiagame
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+
+# Rust / CLSP Compiler
+tools/clsp-compiler/target/
+tools/clsp-compiler/Cargo.lock
+
+# CLSP compiled outputs and temp files
+*.preprocessed.clsp

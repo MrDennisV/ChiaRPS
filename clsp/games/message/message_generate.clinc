@@ -1,0 +1,199 @@
+; Message game handlers
+; Simple 3-move message exchange: Alice -> Bob -> Alice -> end
+
+(import games.message.onchain.a exposing (program as validator_a) (program_hash as validator_a_hash))
+(import games.message.onchain.b exposing (program as validator_b) (program_hash as validator_b_hash))
+(import games.message.onchain.c exposing (program as validator_c) (program_hash as validator_c_hash))
+
+(import std.li)
+(import std.curry)
+(import games.message.game_codes)
+(import games.message.common)
+
+; Template: initial handlers, validators, and game parameters
+; Format: (alice_handler bob_handler paired size_factor max_move_size
+;          initial_validator initial_validator_hash initial_state mover_share_proportion)
+(defun message_template ()
+    (li
+        message_alice_driver_a
+        message_bob_driver_a
+        0
+        200
+        MAX_MESSAGE_LENGTH
+        validator_a
+        validator_a_hash
+        0
+        100
+    )
+)
+
+; ============================================================================
+; MOVE A: Alice sends first message (my-turn handler)
+; ============================================================================
+; Alice sends the first message to start the conversation.
+;
+; Args:
+;   local_move: Alice's message bytes (1-100 bytes)
+;   amount: Total game amount
+;   split: Current mover share
+;   entropy: Random bytes from system (unused)
+;
+; Returns: 9-element list (my-turn handler format):
+;   0. handler_name: "message_alice_driver_a"
+;   1. move_bytes: Alice's message
+;   2. my_validator: validator_a
+;   3. my_validator_hash
+;   4. their_validator: validator_b (for Bob's response)
+;   5. their_validator_hash
+;   6. max_move_size: MAX_MESSAGE_LENGTH
+;   7. mover_share: 0 (no change)
+;   8. their_turn_handler: curried handler for Bob's response
+; ============================================================================
+(defun message_alice_driver_a (local_move amount split entropy)
+    ; Driver just prepares the move - validator will validate it
+    (list
+        "message_alice_driver_a"
+        local_move
+        validator_a
+        validator_a_hash
+        validator_b
+        validator_b_hash
+        MAX_MESSAGE_LENGTH
+        0
+        (curry message_alice_driver_b local_move)
+    )
+)
+
+; ============================================================================
+; MOVE A: Bob receives Alice's message (their-turn handler)
+; ============================================================================
+; Bob receives and displays Alice's first message.
+;
+; Args:
+;   amount: Total game amount
+;   state: Current state
+;   move: Alice's message
+;   validation_program_hash: Hash of validator_a
+;   split: Current mover share
+;
+; Returns: 4-element list (their-turn handler format):
+;   0. MAKE_MOVE: Accept the move
+;   1. readable_move: Alice's message to display
+;   2. evidence: () (none)
+;   3. next_handler: curried handler for Bob's response
+; ============================================================================
+(defun message_bob_driver_a (amount state move validation_program_hash split)
+    (list MAKE_MOVE move () (curry message_bob_driver_b move))
+)
+
+; ============================================================================
+; MOVE B: Bob sends response (my-turn handler)
+; ============================================================================
+; Bob sends his response message to Alice.
+;
+; Args:
+;   ALICE_MSG: Alice's first message (curried)
+;   local_move: Bob's response message (1-100 bytes)
+;   amount: Total game amount
+;   split: Current mover share
+;   entropy: Random bytes from system (unused)
+;
+; Returns: 9-element list (my-turn handler format)
+; ============================================================================
+(defun message_bob_driver_b (ALICE_MSG local_move amount split entropy)
+    ; Driver just prepares the move - validator will validate it
+    (list
+        "message_bob_driver_b"
+        local_move
+        validator_b
+        validator_b_hash
+        validator_c
+        validator_c_hash
+        MAX_MESSAGE_LENGTH
+        0
+        (curry message_bob_driver_c ALICE_MSG local_move)
+    )
+)
+
+; ============================================================================
+; MOVE B: Alice receives Bob's response (their-turn handler)
+; ============================================================================
+; Alice receives and validates Bob's response message.
+;
+; Args:
+;   ALICE_MSG: Alice's first message (curried)
+;   amount: Total game amount
+;   state: Current state
+;   move: Bob's response message
+;   validation_program_hash: Hash of validator_b
+;   split: Current mover share
+;
+; Returns: 4-element list (their-turn handler format)
+;   On success: (MAKE_MOVE readable_move () next_handler)
+;   On failure: (SLASH () "error message")
+; ============================================================================
+(defun message_alice_driver_b (ALICE_MSG amount state move validation_program_hash split)
+    (if (valid_message move)
+        (list MAKE_MOVE move () (curry message_alice_driver_c ALICE_MSG move))
+        (list SLASH () "Invalid message from Bob")
+    )
+)
+
+; ============================================================================
+; MOVE C: Alice sends final message (my-turn handler)
+; ============================================================================
+; Alice sends the final message, ending the game with 50/50 split.
+;
+; Args:
+;   ALICE_MSG: Alice's first message (curried)
+;   BOB_MSG: Bob's response message (curried)
+;   local_move: Alice's final message (1-100 bytes)
+;   amount: Total game amount
+;   split: Current mover share
+;
+; Returns: 9-element list (my-turn handler format)
+;   their_validator is () because game ends
+;   mover_share is amount/2 for 50/50 split
+; ============================================================================
+(defun message_alice_driver_c (ALICE_MSG BOB_MSG local_move amount split)
+    ; Driver just prepares the move - validator will validate it
+    (assign
+        final_split (/ amount 2)
+        (list
+            "message_alice_driver_c"
+            local_move
+            validator_c
+            validator_c_hash
+            ()
+            ()
+            0
+            final_split
+            ()
+        )
+    )
+)
+
+; ============================================================================
+; MOVE C: Bob receives Alice's final message (their-turn handler)
+; ============================================================================
+; Bob receives Alice's final message. Game ends after this.
+;
+; Args:
+;   ALICE_MSG: Alice's first message (curried)
+;   BOB_MSG: Bob's response message (curried)
+;   amount: Total game amount
+;   state: Current state
+;   move: Alice's final message
+;   validation_program_hash: Hash of validator_c
+;   split: Current mover share
+;
+; Returns: 3-element list (game ends, no next handler)
+;   On success: (MAKE_MOVE readable_move ())
+;   On failure: (SLASH () "error message")
+; ============================================================================
+(defun message_bob_driver_c (ALICE_MSG BOB_MSG amount state move validation_program_hash split)
+    (if (valid_message move)
+        (list MAKE_MOVE move ())
+        (list SLASH () "Invalid final message from Alice")
+    )
+)

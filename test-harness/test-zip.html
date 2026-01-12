@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChiaGame ZIP Test</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        .zip-controls {
+            padding: 1rem 2rem;
+            background: #21262d;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .zip-controls label {
+            color: #8b949e;
+            font-size: 0.875rem;
+        }
+        .zip-controls select, .zip-controls input {
+            padding: 0.5rem;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            background: #0d1117;
+            color: #f8fafc;
+        }
+        .zip-status {
+            color: #7ee787;
+            font-size: 0.875rem;
+        }
+        .zip-status.error {
+            color: #f85149;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <h1>ChiaGame ZIP Test</h1>
+            <div class="controls">
+                <a href="/test-harness/" class="btn">Back to DEV Mode</a>
+            </div>
+        </header>
+
+        <!-- ZIP Controls -->
+        <div class="zip-controls">
+            <label>Load .chiagame:</label>
+            <select id="gameSelect">
+                <option value="/dist/message.chiagame">message.chiagame</option>
+            </select>
+            <button id="loadBtn" class="btn">Load Game</button>
+            <span id="zipStatus" class="zip-status"></span>
+        </div>
+
+        <main class="main">
+            <!-- Alice Panel -->
+            <div class="player-panel" id="alicePanel">
+                <div class="panel-header">
+                    <span class="player-badge alice">ALICE (Player 1)</span>
+                    <span id="aliceStatus" class="status">Waiting for game...</span>
+                </div>
+                <div id="aliceGameArea" class="game-area"></div>
+            </div>
+
+            <!-- Bob Panel -->
+            <div class="player-panel" id="bobPanel">
+                <div class="panel-header">
+                    <span class="player-badge bob">BOB (Player 2)</span>
+                    <span id="bobStatus" class="status">Waiting for game...</span>
+                </div>
+                <div id="bobGameArea" class="game-area"></div>
+            </div>
+        </main>
+
+        <!-- Debug Panel -->
+        <aside class="debug-panel" id="debugPanel">
+            <div class="debug-header">
+                <h2>Debug (ZIP Mode)</h2>
+                <button id="clearLogBtn" class="btn-small">Clear</button>
+            </div>
+            <div id="moveLog" class="move-log"></div>
+        </aside>
+    </div>
+
+    <script type="module" src="./test-zip.ts"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChiaGame Test Harness</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <h1>ChiaGame Test Harness</h1>
+            <div class="controls">
+                <button id="resetBtn" class="btn">Reset Game</button>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Alice Panel -->
+            <div class="player-panel" id="alicePanel">
+                <div class="panel-header">
+                    <span class="player-badge alice">ALICE (Player 1)</span>
+                    <span id="aliceStatus" class="status">Initializing...</span>
+                </div>
+                <div id="aliceGameArea" class="game-area"></div>
+            </div>
+
+            <!-- Bob Panel -->
+            <div class="player-panel" id="bobPanel">
+                <div class="panel-header">
+                    <span class="player-badge bob">BOB (Player 2)</span>
+                    <span id="bobStatus" class="status">Initializing...</span>
+                </div>
+                <div id="bobGameArea" class="game-area"></div>
+            </div>
+        </main>
+
+        <!-- Debug Panel -->
+        <aside class="debug-panel" id="debugPanel">
+            <div class="debug-header">
+                <h2>Debug</h2>
+                <button id="clearLogBtn" class="btn-small">Clear</button>
+            </div>
+            <div id="moveLog" class="move-log"></div>
+        </aside>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+</body>
+</html>

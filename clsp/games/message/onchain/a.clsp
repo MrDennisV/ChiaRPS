@@ -1,0 +1,42 @@
+(include *standard-cl-23*)
+
+(import games.message.onchain.b exposing (program_hash as b_hash))
+(import games.message.game_codes)
+(import std.relops)
+
+; ============================================================================
+; VALIDATOR A: Validates Alice's first message
+; ============================================================================
+; Validates that Alice sent a proper message (1-100 bytes).
+;
+; What it receives:
+;   - MOVE: Alice's message bytes
+;   - previous_state: Empty (first move)
+;
+; What it validates:
+;   - MOVE must be 1-100 bytes
+;
+; What it returns on SUCCESS:
+;   (list MAKE_MOVE b_hash MOVE MAX_MESSAGE_LENGTH)
+;
+; What it returns on FAILURE:
+;   (list SLASH () "Invalid message: must be 1-100 bytes")
+; ============================================================================
+(export (mod_hash
+    ; Framework parameters (always the same in ALL validators):
+    (MOVER_PUZZLE_HASH WAITER_PUZZLE_HASH TIMEOUT AMOUNT MOD_HASH NONCE
+        MOVE MAX_MOVE_SIZE VALIDATION_INFO_HASH MOVER_SHARE PREVIOUS_VALIDATION_INFO_HASH)
+        ; Game-specific parameters:
+        previous_state previous_validation_program mover_puzzle solution evidence)
+
+    ; Validate message length (1-100 bytes)
+    (if (all
+            (> (strlen MOVE) 0)
+            (<= (strlen MOVE) MAX_MESSAGE_LENGTH)
+        )
+        ; SUCCESS: Accept move, save message as state
+        (list MAKE_MOVE b_hash MOVE MAX_MESSAGE_LENGTH)
+        ; FAILURE: Invalid message
+        (list SLASH () "Invalid message: must be 1-100 bytes")
+    )
+)

@@ -1,0 +1,21 @@
+{
+  "id": "messagegame",
+  "version": 1,
+  "name": "Message Game",
+  "description": "A simple template to test move exchange between players",
+  "author": "ChiaGaming",
+  "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z\"/></svg>",
+  "color": "text-blue-400",
+  "bgGlow": "hover:shadow-[0_0_30px_rgba(59,130,246,0.3)]",
+  "entryPoint": "game.js",
+  "templatePath": "template.html",
+  "stylesPath": "styles.css",
+  "contractPath": "clsp/games/message/message_include_message_factory.hex",
+  "assets": {
+    "audio": {},
+    "images": {}
+  },
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "sdkVersion": "1.0.0"
+}

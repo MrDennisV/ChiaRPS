@@ -1,0 +1,30 @@
+{
+  "name": "chiagame-template",
+  "version": "1.0.0",
+  "description": "Template for developing ChiaGame cartridges",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:test": "vite --open /test-harness/",
+    "test:zip": "vite --open /test-harness/test-zip.html",
+    "build": "vite build -c vite.build.config.ts && node scripts/package.js",
+    "build:game": "vite build -c vite.build.config.ts",
+    "compile:clsp": "./tools/clsp-compiler/target/release/clsp-compile clsp/games/message/message_include.clsp",
+    "validate": "node scripts/validate.js",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "jszip": "^3.10.1",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0"
+  },
+  "keywords": [
+    "chia",
+    "gaming",
+    "cartridge",
+    "chiagame"
+  ],
+  "author": "",
+  "license": "MIT"
+}

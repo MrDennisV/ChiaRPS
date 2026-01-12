@@ -1,0 +1,45 @@
+<!-- MessageGame - Basic ChiaGame Template -->
+<div class="message-game">
+  <!-- Header -->
+  <div class="header">
+    <h2 class="title">Message Game</h2>
+    <p class="subtitle" id="playerInfo">Testing move exchange</p>
+  </div>
+
+  <!-- Messages Container -->
+  <div class="messages-container">
+    <div id="messagesList" class="messages-list">
+      <!-- Messages will be added here -->
+    </div>
+    <div id="emptyState" class="empty-state">
+      <span class="empty-icon">💬</span>
+      <p>No messages yet. Send something!</p>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <input
+      type="text"
+      id="messageInput"
+      class="message-input"
+      placeholder="Type a message (max 100 bytes)..."
+    />
+    <button id="sendBtn" class="send-btn">
+      Send
+    </button>
+  </div>
+
+  <!-- Debug Info -->
+  <div class="debug-section">
+    <details>
+      <summary>Debug Info</summary>
+      <div id="debugInfo" class="debug-content">
+        <p>Move count: <span id="moveCount">0</span></p>
+        <p>Is Player 1: <span id="isPlayer1">-</span></p>
+        <p>Last sent hex: <code id="lastSentHex">-</code></p>
+        <p>Last received hex: <code id="lastReceivedHex">-</code></p>
+      </div>
+    </details>
+  </div>
+</div>

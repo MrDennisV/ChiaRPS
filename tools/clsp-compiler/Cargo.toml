@@ -1,0 +1,15 @@
+[package]
+name = "clsp-compiler"
+version = "0.1.0"
+edition = "2021"
+description = "CLSP compiler for ChiaGameTemplate - compiles Chialisp files to hex"
+
+[[bin]]
+name = "clsp-compile"
+path = "src/bin/clsp_compile.rs"
+
+[dependencies]
+# Using commit 3cce0acf with import/export support (same as ChiaGaming)
+clvm_tools_rs = { git = "https://github.com/Chia-Network/clvm_tools_rs.git", rev = "3cce0acf1a8b6fb8980fabcf62fd79ad762caa98" }
+clvmr = { version = "=0.12.0", features = ["pre-eval"] }
+libc = "0.2"

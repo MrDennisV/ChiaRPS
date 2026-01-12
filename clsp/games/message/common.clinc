@@ -1,0 +1,12 @@
+(import games.message.game_codes)
+(import std.relops)
+
+(defun valid_message (msg)
+  (if (all
+          (> (strlen msg) 0)
+          (<= (strlen msg) MAX_MESSAGE_LENGTH)
+      )
+      1
+      0
+  )
+)

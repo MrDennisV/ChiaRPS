@@ -1,0 +1,42 @@
+(include *standard-cl-23*)
+
+(import games.message.game_codes)
+(import std.relops)
+
+; ============================================================================
+; VALIDATOR C: Validates Alice's final message (game ends)
+; ============================================================================
+; Validates Alice's final message. After this, the game ends.
+;
+; What it receives:
+;   - MOVE: Alice's final message bytes
+;   - previous_state: Bob's response message
+;
+; What it validates:
+;   - MOVE must be 1-100 bytes
+;
+; What it returns on SUCCESS:
+;   (list ACCEPT () MOVE 0)  ; Game ends
+;
+; What it returns on FAILURE:
+;   (list SLASH () "Invalid message: must be 1-100 bytes")
+; ============================================================================
+(export (mod_hash
+    ; Framework parameters (always the same in ALL validators):
+    (MOVER_PUZZLE_HASH WAITER_PUZZLE_HASH TIMEOUT AMOUNT MOD_HASH NONCE
+        MOVE MAX_MOVE_SIZE VALIDATION_INFO_HASH MOVER_SHARE PREVIOUS_VALIDATION_INFO_HASH)
+        ; Game-specific parameters:
+        previous_state previous_validation_program mover_puzzle solution evidence)
+
+    ; Validate message length (1-100 bytes)
+    (if (all
+            (> (strlen MOVE) 0)
+            (<= (strlen MOVE) MAX_MESSAGE_LENGTH)
+        )
+        ; SUCCESS: Accept final move, game ends
+        ; ACCEPT means game is complete (no more moves)
+        (list ACCEPT () MOVE 0)
+        ; FAILURE: Invalid message
+        (list SLASH () "Invalid final message from Alice")
+    )
+)

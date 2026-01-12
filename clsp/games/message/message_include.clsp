@@ -1,0 +1,74 @@
+; Message Game Factory
+; Simple 3-move message exchange: Alice -> Bob -> Alice -> end
+
+(include *standard-cl-23*)
+
+(import std.li)
+(import std.assert)
+
+(import games.message.message_generate exposing message_template)
+
+(export message_template)
+
+; Helper functions to extract fields from template
+; Template format: (alice_handler bob_handler paired size_factor max_move_size
+;                   initial_validator initial_validator_hash initial_state mover_share_proportion)
+(defun validation-program-of-template ((_ _ _ _ _ p)) p)
+(defun validation-program-hash-of-template ((_ _ _ _ _ _ p)) p)
+(defun max-move-size-of-template ((_ _ _ _ m)) m)
+
+; Factory function: creates Message game configuration
+; Args:
+;   i_am_initiator: 1 if I'm Alice (initiator), 0 if I'm Bob
+;   my_contribution: amount I'm contributing
+;   their_contribution: amount they're contributing
+;   params: additional parameters (unused for Message game)
+; Returns: list of game configurations
+(defun message_factory (i_am_initiator my_contribution their_contribution params)
+    (let*
+        ((template (message_template))
+         (amount (+ my_contribution their_contribution)))
+
+        (assert
+            (= my_contribution (/ amount 2))
+
+            (if i_am_initiator
+                ; Alice (initiator): starts with my_turn
+                (list
+                    (list
+                        amount                                      ; Total game amount
+                        1                                           ; My turn (true/1)
+                        (f template)                                ; My turn handler
+                        my_contribution                             ; My contribution
+                        their_contribution                          ; Their contribution
+                        (validation-program-of-template template)   ; Initial validator program
+                        (validation-program-hash-of-template template)  ; Initial validator hash
+                        ()                                          ; Initial state (empty)
+                        ()                                          ; Initial move (empty)
+                        (max-move-size-of-template template)        ; Initial max_move_size
+                        0                                           ; Initial mover share
+                    )
+                )
+
+                ; Bob (not initiator): starts with their_turn
+                (list
+                    (list
+                        amount                                      ; Total game amount
+                        ()                                          ; Their turn (false/())
+                        (f (r template))                            ; Their turn handler
+                        their_contribution                          ; Contributions flipped
+                        my_contribution
+                        (validation-program-of-template template)
+                        (validation-program-hash-of-template template)
+                        ()
+                        ()
+                        (max-move-size-of-template template)
+                        0
+                    )
+                )
+            )
+        )
+    )
+)
+
+(export message_factory)
